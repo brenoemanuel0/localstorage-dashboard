@@ -14,6 +14,17 @@ function escrevernatela() {
             <p>produto: ${produto.nome}</p>
             <p>categoria: ${produto.categoria}</p>
             <p>preço: ${produto.preco}</p>
+            ${
+                produto.promocao ?
+                `
+                    <del>${(produto.preco)}</del>
+                    <h4>${(produto.promocao)}
+                    <span>oferta</span>
+                `
+                :
+                `<p>${(produto.preco)}`
+            }
+
             <button class="adicionarcarrionho" onclick = "adccarrinho(${produto.id})">adicionar no carrinho</button>
         </div>`).join("")
 }
