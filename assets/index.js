@@ -1,4 +1,4 @@
-//criando um objeto
+//pag index
 //adicionar esse objeto no localstorage e criar uma key e transformando o json em string
 //criando uma copy que recebe os valores do local e verificando se ta td certo
 let produtoscopy = JSON.parse(localStorage.getItem("produtos")) || []
@@ -9,24 +9,20 @@ const mainDiv = document.getElementById("mainDiv")
 
 //criando a função para escrever os produtos na tela
 function escrevernatela() {
-    mainDiv.innerHTML = produtoscopy.map((produto) =>
-        `<div class="card">
+    mainDiv.innerHTML = produtoscopy.map((produto) => `
+        <div class="card">
             <p>produto: ${produto.nome}</p>
             <p>categoria: ${produto.categoria}</p>
-            <p>preço: ${produto.preco}</p>
-            ${
-                produto.promocao ?
-                `
-                    <del>${(produto.preco)}</del>
-                    <h4>${(produto.promocao)}
-                    <span>oferta</span>
-                `
-                :
-                `<p>${(produto.preco)}`
-            }
-
-            <button class="adicionarcarrionho" onclick = "adccarrinho(${produto.id})">adicionar no carrinho</button>
-        </div>`).join("")
+            ${produto.promocao
+            ? `<del>R$ ${produto.preco}</del>
+                       <h4>R$ ${produto.promocao} <span>oferta</span></h4>`
+            : `<p>preço: R$ ${produto.preco}</p>`
+        }
+            <button class="adicionarcarrionho" onclick="adccarrinho(${produto.id})">
+                adicionar no carrinho
+            </button>
+        </div>
+    `).join("");
 }
 
 
@@ -42,7 +38,12 @@ function adccarrinho(id) {
     } else {
         // pega os dados do produto no catálogo
         const produto = produtoscopy.find(p => p.id === id)
-        carrinho.push({ id, nome: produto.nome, preco: produto.preco, quantidade: 1 })
+        carrinho.push({
+            id, nome: produto.nome,
+            preco: produto.preco,
+            quantidade: 1,
+            promocao: produto.promocao
+        })
     }
 
     localStorage.setItem("carrinho", JSON.stringify(carrinho))

@@ -1,145 +1,113 @@
+//pag carrinho
 
 
-const mainDiv = document.getElementById("mainDiv");
-
-const historicodiv = document.getElementById("historico");
-
+const mainDiv = document.getElementById("mainDiv")
+const historicodiv = document.getElementById("historico")
 const btnfinalizar = document.getElementById("finalizarcompra")
+const btnlimparh = document.getElementById("btnlimpahistorico")
+
+function lercarrinho() {
+    return JSON.parse(localStorage.getItem("carrinho")) || []
+}
+
+function salvarcarrinho(carrinho) {
+    localStorage.setItem("carrinho", JSON.stringify(carrinho))
+    escrevernatela()
+    atualizarContador()
+}
+
+// usa a promoção quando tiver
+function precoFinal(produto) {
+    return Number(produto.promocao || produto.preco)
+}
 
 function escrevernatela() {
-    const carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
-    mainDiv.innerHTML = carrinho
-        .map(
-            (produto) =>
-        
-        `
+    mainDiv.innerHTML = lercarrinho().map((produto) => `
         <div class="card">
             <p>produto: ${produto.nome}</p>
-            <p>preço:  ${(produto.preco * produto.quantidade).toFixed(2)}</p>
-             <p>quantidade: ${produto.quantidade}</p>
-             <button class="menos" onclick="menos(${produto.id})">-</button>
-             <button class="mais" onclick="mais(${produto.id})">+</button>
+            ${produto.promocao
+                ? `<del>R$ ${produto.preco}</del>
+                   <h4>R$ ${produto.promocao} <span>oferta</span></h4>`
+                : `<p>preço: R$ ${produto.preco}</p>`
+            }
+            <p>quantidade: ${produto.quantidade}</p>
+            <p>subtotal: R$ ${(precoFinal(produto) * produto.quantidade).toFixed(2)}</p>
+            <button class="menos" onclick="menos(${produto.id})">-</button>
+            <button class="mais" onclick="mais(${produto.id})">+</button>
             <button class="excluir" onclick="excluir(${produto.id})">X</button>
-        </div>`,
-        )
-        .join("");
+        </div>
+    `).join("")
 }
 
 function menos(id) {
-    let carrinho = JSON.parse(localStorage.getItem("carrinho")) || []
-
+    let carrinho = lercarrinho()
     const item = carrinho.find(p => p.id === id)
-
     if (!item) return
 
     item.quantidade--
-
     if (item.quantidade <= 0) {
         carrinho = carrinho.filter(p => p.id !== id)
     }
-
-    localStorage.setItem("carrinho", JSON.stringify(carrinho))
-
-    escrevernatela();
-
-    atualizarContador()
-
+    salvarcarrinho(carrinho)
 }
 
-
 function mais(id) {
-    const carrinho = JSON.parse(localStorage.getItem("carrinho")) || []
-
-
+    const carrinho = lercarrinho()
     const item = carrinho.find(p => p.id === id)
+    if (!item) return
 
-    if (item) {
-        item.quantidade++, item.preco == item.preco * item.quantidade
-    } else {
-
-        const produto = produtoscopy.find(p => p.id === id)
-        carrinho.push({ id, nome: produto.nome, preco: produto.preco, quantidade: 1 })
-    }
-
-    localStorage.setItem("carrinho", JSON.stringify(carrinho))
-    console.log(carrinho)
-
-    escrevernatela();
-    atualizarContador()
+    item.quantidade++
+    salvarcarrinho(carrinho)
 }
 
 function excluir(id) {
-    let copiaprodutos = JSON.parse(localStorage.getItem("carrinho")) || [];
-
-    let copiaexcluir = copiaprodutos.filter((p) => p.id !== id)
-
-    localStorage.setItem("carrinho", JSON.stringify(copiaexcluir))
-
-    console.log(copiaexcluir)
-
-    escrevernatela()
+    salvarcarrinho(lercarrinho().filter(p => p.id !== id))
 }
 
+function escreverhistorico() {
+    const historico = JSON.parse(localStorage.getItem("historico")) || []
+
+    historicodiv.innerHTML = historico.map((compra, i) => `
+        <p>Compra ${i + 1} - ${compra.data}</p>
+        <p>${compra.itens.map((item) => `${item.quantidade}x ${item.nome}`).join(", ")}</p>
+        <p>Total: R$ ${compra.total.toFixed(2)}</p>
+    `).join("")
+}
+
+
+
 btnfinalizar.addEventListener("click", () => {
-    let carrinho = JSON.parse(localStorage.getItem("carrinho")) || []
+    const carrinho = lercarrinho()
 
     if (carrinho.length === 0) {
         alert("Seu carrinho está vazio!")
         return
     }
 
-    let historico = JSON.parse(localStorage.getItem("historico")) || []
+    const historico = JSON.parse(localStorage.getItem("historico")) || []
 
-    const compra = {
+    historico.push({
         itens: carrinho.map((item) => ({
             nome: item.nome,
-            preco: item.preco,
+            preco: precoFinal(item),
             quantidade: item.quantidade,
-            subtotal: item.preco * item.quantidade
+            subtotal: precoFinal(item) * item.quantidade
         })),
-        total: carrinho.reduce((soma, item) => soma + item.preco * item.quantidade, 0),
+        total: carrinho.reduce((soma, item) => soma + precoFinal(item) * item.quantidade, 0),
         data: new Date().toLocaleString("pt-BR")
-    }
+    })
 
-    historico.push(compra)
     localStorage.setItem("historico", JSON.stringify(historico))
-    localStorage.setItem("carrinho", JSON.stringify([]))
-
-    alert("compra finalizada com sucesso!")
-    escrevernatela()
+    salvarcarrinho([])
     escreverhistorico()
+    alert("compra finalizada com sucesso!")
 })
-
-function escreverhistorico() {
-    let historico = JSON.parse(localStorage.getItem("historico")) || []
-
-    historicodiv.innerHTML = historico
-        .map((compra, i) => `
-            <p>Compra ${i + 1} - ${compra.data}</p>
-            <p>${compra.itens.map((item) => `${item.quantidade}x ${item.nome}`).join(", ")}</p>
-            <p>Total: R$ ${compra.total.toFixed(2)}</p>
-        `)
-        .join("")
-}
-
-function atualizarContador() {
-  const carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
-
-  const total = carrinho.reduce((soma, item) => soma + (item.quantidade || 1), 0);
-
-  document.querySelector("#contador-carrinho").textContent = total;
-}
-
-const btnlimparh = document.getElementById("btnlimpahistorico")
 
 btnlimparh.addEventListener("click", () => {
     localStorage.setItem("historico", JSON.stringify([]))
-
     escreverhistorico()
 })
 
-atualizarContador(); 
 
-escrevernatela();
+escrevernatela()
 escreverhistorico()
-
