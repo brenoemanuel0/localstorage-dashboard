@@ -5,13 +5,17 @@ const nomeproduto = document.getElementById("nomeproduto")
 const categoriaproduto = document.getElementById("categoriaproduto")
 const precoproduto = document.getElementById("precoproduto")
 const btnadicionar = document.getElementById("formadicionar")
+let produtoslocal = JSON.parse(localStorage.getItem("produtos")) || []
+
+let iseditando = null
+
 //funcao de adicionar produto no local
 
 btnadicionar.addEventListener("submit", (event) => {
 
     event.preventDefault()
 
-    const copialista = JSON.parse(localStorage.getItem("produtos"))
+    const copialista = JSON.parse(localStorage.getItem("produtos")) || [] // MUDOU
 
     const produtonovo = {
         nome: nomeproduto.value,
@@ -21,10 +25,8 @@ btnadicionar.addEventListener("submit", (event) => {
         promocao: Number(document.getElementById("promocao").value)
     }
 
-
-
-
-    let nomesprodutos = copialista.some((produto) =>
+    let nomesprodutos = copialista.some((produto, i) =>                   // MUDOU
+        i !== iseditando &&                                               // NOVO
         produto.nome.trim().toLowerCase() === produtonovo.nome.trim().toLowerCase()
     )
 
@@ -32,16 +34,19 @@ btnadicionar.addEventListener("submit", (event) => {
         return
     }
 
-
-    copialista.push(produtonovo)
+    if (iseditando === null) {                                            // NOVO
+        copialista.push(produtonovo)
+    } else {                                                              // NOVO
+        produtonovo.id = copialista[iseditando].id                        // mantém o id antigo
+        copialista[iseditando] = produtonovo
+        iseditando = null
+    }
 
     localStorage.setItem("produtos", JSON.stringify(copialista))
     console.log(copialista)
+    btnadicionar.reset()                                                  // NOVO
     escrevernatela()
-
-    event.preventDefault()
 })
-
 
 const mainDiv = document.getElementById("mainDiv");
 
@@ -50,7 +55,7 @@ function escrevernatela() {
 
     const lista = JSON.parse(localStorage.getItem("produtos")) || [];
 
-    mainDiv.innerHTML = lista.map((produto) =>
+    mainDiv.innerHTML = lista.map((produto, indice) =>
         `<div class="card">
     <p>produto: ${produto.nome}</p>
         <p>categoria: ${produto.categoria}</p>
@@ -63,7 +68,7 @@ function escrevernatela() {
         }
 
         <button class="btnexcluir" onclick = "excluirproduto(${produto.id})">excluir</button>
-        <button class="btneditar" onclick = "editarproduto(${produto.id})">editar</button>
+        <button class="btneditar" onclick = "editarproduto(${indice})">editar</button>
         </div>`).join("")
 }
 
@@ -84,20 +89,20 @@ function excluirproduto(id) {
 }
 
 
-function editarproduto(id) {
-    const copiaprodutos = JSON.parse(localStorage.getItem("produtos")) || []
+function editarproduto(indice) {
+    
+ const produto = (JSON.parse(localStorage.getItem("produtos")) || [])[indice]
 
-    let item = copiaprodutos.find(p => p.id === id)
 
-    item.nome = prompt("novo nome: ", (item.nome)) || item.nome
+    document.getElementById("nomeproduto").value = produto.nome,
+    document.getElementById("categoriaproduto").value = produto.categoria,
+    document.getElementById("precoproduto").value = produto.preco
+    document.getElementById("promocao").value = produto.promocao || ""
 
-    item.preco = prompt("novo preco: ", (item.preco)) || item.preco
+    iseditando = indice
 
-    item.categoria = prompt("novo categoria: ", (item.categoria)) || item.categoria
-
-    localStorage.setItem("produtos", JSON.stringify(copiaprodutos))
-    console.log(item)
     escrevernatela()
+
 }
 
 

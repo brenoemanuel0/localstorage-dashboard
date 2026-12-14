@@ -13,7 +13,6 @@ function lercarrinho() {
 function salvarcarrinho(carrinho) {
     localStorage.setItem("carrinho", JSON.stringify(carrinho))
     escrevernatela()
-    atualizarContador()
 }
 
 // usa a promoção quando tiver
