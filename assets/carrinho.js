@@ -15,10 +15,7 @@ function salvarcarrinho(carrinho) {
     escrevernatela()
 }
 
-// usa a promoção quando tiver
-function precoFinal(produto) {
-    return Number(produto.promocao || produto.preco)
-}
+
 
 function escrevernatela() {
     mainDiv.innerHTML = lercarrinho().map((produto) => `
@@ -30,7 +27,7 @@ function escrevernatela() {
                 : `<p>preço: R$ ${produto.preco}</p>`
             }
             <p>quantidade: ${produto.quantidade}</p>
-            <p>subtotal: R$ ${(precoFinal(produto) * produto.quantidade).toFixed(2)}</p>
+            <p>subtotal: R$ ${(produto.preco * produto.quantidade).toFixed(2)}</p>
             <button class="menos" onclick="menos(${produto.id})">-</button>
             <button class="mais" onclick="mais(${produto.id})">+</button>
             <button class="excluir" onclick="excluir(${produto.id})">X</button>
@@ -88,11 +85,11 @@ btnfinalizar.addEventListener("click", () => {
     historico.push({
         itens: carrinho.map((item) => ({
             nome: item.nome,
-            preco: precoFinal(item),
+            preco: item.preco,
             quantidade: item.quantidade,
-            subtotal: precoFinal(item) * item.quantidade
+            subtotal:item.preco * item.quantidade
         })),
-        total: carrinho.reduce((soma, item) => soma + precoFinal(item) * item.quantidade, 0),
+        total: carrinho.reduce((soma, item) => soma + item.preco * item.quantidade, 0),
         data: new Date().toLocaleString("pt-BR")
     })
 

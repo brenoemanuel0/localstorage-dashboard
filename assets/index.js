@@ -40,9 +40,8 @@ function adccarrinho(id) {
         const produto = produtoscopy.find(p => p.id === id)
         carrinho.push({
             id, nome: produto.nome,
-            preco: produto.preco,
+            preco: produto.promocao || produto.preco,
             quantidade: 1,
-            promocao: produto.promocao
         })
     }
 
